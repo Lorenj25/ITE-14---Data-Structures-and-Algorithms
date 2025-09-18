@@ -1,0 +1,102 @@
+Supervisor: Not Present
+
+VIP Stack (Top to Bottom):
+
+Regular Queue (Front to Rear):
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.io.File;
+
+public class Image_Viewer extends JFrame implements ActionListener {
+
+    private static final long serialVersionUID = 1L;
+
+    private JLabel imageLabel = new JLabel("", JLabel.CENTER);
+    private JButton previousButton = new JButton("Previous");
+    private JButton nextButton = new JButton("Next");
+    private JButton exitButton = new JButton("Exit");
+
+    private String[] imagePaths;
+    private int currentIndex = 0;
+
+    public Image_Viewer() {
+        setTitle("IMAGE VIEWER");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLayout(new BorderLayout(10, 10));
+        getContentPane().setBackground(new Color(47, 79, 79));
+
+
+        File folder = new File("images");
+        File[] files = folder.listFiles((dir, name) ->
+                name.toLowerCase().endsWith(".jpg") ||
+                name.toLowerCase().endsWith(".png") ||
+                name.toLowerCase().endsWith(".jpeg")
+        );
+
+        if (files == null || files.length == 0) {
+            JOptionPane.showMessageDialog(this, "No image files found in 'images' folder.", "Error", JOptionPane.ERROR_MESSAGE);
+            System.exit(0);
+        }
+
+        imagePaths = new String[files.length];
+        for (int i = 0; i < files.length; i++) {
+            imagePaths[i] = files[i].getAbsolutePath();
+        }
+
+        imageLabel.setPreferredSize(new Dimension(500, 400));
+        imageLabel.setOpaque(true);
+        imageLabel.setBackground(Color.DARK_GRAY);
+        showImage(currentIndex);
+        add(imageLabel, BorderLayout.CENTER);
+
+        Color buttonColor = new Color(70, 130, 180);
+        previousButton.setBackground(buttonColor);
+        nextButton.setBackground(buttonColor);
+        exitButton.setBackground(new Color(139, 0, 0));
+
+        previousButton.setForeground(Color.WHITE);
+        nextButton.setForeground(Color.WHITE);
+        exitButton.setForeground(Color.WHITE);
+
+        previousButton.addActionListener(this);
+        nextButton.addActionListener(this);
+        exitButton.addActionListener(this);
+
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
+        buttonPanel.setBackground(getContentPane().getBackground());
+        buttonPanel.add(previousButton);
+        buttonPanel.add(nextButton);
+        buttonPanel.add(exitButton);
+
+        add(buttonPanel, BorderLayout.SOUTH);
+
+        pack();
+        setLocationRelativeTo(null);
+        setVisible(true);
+    }
+
+    private void showImage(int index) {
+        ImageIcon icon = new ImageIcon(imagePaths[index]);
+        Image scaled = icon.getImage().getScaledInstance(500, 400, Image.SCALE_SMOOTH);
+        imageLabel.setIcon(new ImageIcon(scaled));
+    }
+
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        if (e.getSource() == previousButton) {
+            currentIndex = (currentIndex - 1 + imagePaths.length) % imagePaths.length;
+            showImage(currentIndex);
+        } else if (e.getSource() == nextButton) {
+            currentIndex = (currentIndex + 1) % imagePaths.length;
+            showImage(currentIndex);
+        } else if (e.getSource() == exitButton) {
+            System.exit(0);
+        }
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new Image_Viewer());
+    }
+}
